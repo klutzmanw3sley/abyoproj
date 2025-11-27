@@ -1,0 +1,59 @@
+import { defineStore } from "pinia";
+import axios from "axios";
+
+export const useStudentsStore = defineStore("students", {
+  state: () => ({
+    students: [],
+    loading: false,
+    error: null,
+  }),
+
+  actions: {
+    // Get all students
+    async fetchStudents() {
+      try {
+        this.loading = true;
+        const response = await axios.get("http://127.0.0.1:8000/api/students");
+        this.students = response.data;
+        this.loading = false;
+      } catch (err) {
+        this.error = err.response?.data?.message || "Failed to load students";
+        this.loading = false;
+      }
+    },
+
+    // Create student
+    async addStudent(data) {
+      try {
+        const response = await axios.post("http://127.0.0.1:8000/api/students", data);
+        this.students.unshift(response.data); // add to list
+      } catch (err) {
+        this.error = err.response?.data?.message || "Failed to add student";
+      }
+    },
+
+    // Update student
+    async updateStudent(id, data) {
+      try {
+        const response = await axios.put(`http://127.0.0.1:8000/api/students/${id}`, data);
+
+        const index = this.students.findIndex(s => s.id === id);
+        if (index !== -1) {
+          this.students[index] = response.data;
+        }
+      } catch (err) {
+        this.error = err.response?.data?.message || "Failed to update student";
+      }
+    },
+
+    // Delete student
+    async deleteStudent(id) {
+      try {
+        await axios.delete(`http://127.0.0.1:8000/api/students/${id}`);
+        this.students = this.students.filter(s => s.id !== id);
+      } catch (err) {
+        this.error = err.response?.data?.message || "Failed to delete student";
+      }
+    },
+  },
+});
